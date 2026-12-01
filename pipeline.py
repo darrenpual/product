@@ -5,6 +5,7 @@ from vision import evaluate
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from collectors import collect_feeds, collect_pages
+from taobao_api import collect_taobao
 from engine import rank
 from sheets import workbook, records, config, append
 
@@ -18,7 +19,7 @@ def run():
         logs = records(book,"SYSTEM_LOGS")
         if any(x.get("stage")=="PUBLISH" and x.get("status")=="SUCCESS" and x.get("started_at","").startswith(date) for x in logs):
             return
-        items = list(collect_feeds()) + list(collect_pages())
+        items = list(collect_feeds()) + list(collect_pages()) + list(collect_taobao())
         if not items:
             raise RuntimeError("No authorized feed/page data; configure sources")
         save_products(book,items,now.isoformat())
